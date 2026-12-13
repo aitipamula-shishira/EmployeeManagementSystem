@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Register')}"></head>
+<body class="auth-wrapper">
+
+    <div class="auth-card" style="max-width: 500px;">
+        <div class="text-center mb-4">
+            <div class="stat-icon icon-cyan mx-auto mb-3" style="width: 56px; height: 56px; font-size: 1.75rem;">
+                <i class="bi bi-person-plus"></i>
+            </div>
+            <h4 class="fw-bold mb-1">Create an Account</h4>
+            <p class="text-secondary small">Register for EMS portal access</p>
+        </div>
+
+        <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i> <span th:text="${errorMessage}">Error</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+
+        <form th:action="@{/register}" th:object="${user}" method="post">
+            <div class="mb-3">
+                <label for="fullName" class="form-label fw-semibold">Full Name</label>
+                <input type="text" class="form-control" th:field="*{fullName}" id="fullName" placeholder="e.g. John Doe" th:errorclass="is-invalid">
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></div>
+            </div>
+
+            <div class="mb-3">
+                <label for="username" class="form-label fw-semibold">Username</label>
+                <input type="text" class="form-control" th:field="*{username}" id="username" placeholder="Choose username" th:errorclass="is-invalid">
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></div>
+            </div>
+
+            <div class="mb-3">
+                <label for="email" class="form-label fw-semibold">Email Address</label>
+                <input type="email" class="form-control" th:field="*{email}" id="email" placeholder="name@company.com" th:errorclass="is-invalid">
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="password" class="form-label fw-semibold">Password</label>
+                    <input type="password" class="form-control" th:field="*{password}" id="password" placeholder="Min 6 chars" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label for="confirmPassword" class="form-label fw-semibold">Confirm Password</label>
+                    <input type="password" class="form-control" th:field="*{confirmPassword}" id="confirmPassword" placeholder="Repeat password" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></div>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label for="role" class="form-label fw-semibold">Role</label>
+                <select class="form-select" th:field="*{role}" id="role">
+                    <option value="ROLE_EMPLOYEE">Employee (Read Access)</option>
+                    <option value="ROLE_ADMIN">Admin (Full Access)</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 py-2 mb-3">
+                Register Account <i class="bi bi-check-circle ms-2"></i>
+            </button>
+        </form>
+
+        <div class="text-center mt-3 pt-3 border-top">
+            <p class="text-secondary small mb-0">Already have an account? <a th:href="@{/login}" class="fw-semibold text-primary text-decoration-none">Sign in here</a></p>
+        </div>
+    </div>
+
+    <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

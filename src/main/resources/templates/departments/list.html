@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Departments')}"></head>
+<body>
+    <div class="app-wrapper">
+        <aside th:replace="~{fragments/layout :: sidebar('departments')}"></aside>
+
+        <div class="main-content">
+            <header th:replace="~{fragments/layout :: navbar}"></header>
+
+            <main class="container-fluid p-4">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h3 class="fw-bold mb-1">Department Management</h3>
+                        <p class="text-secondary small mb-0">Manage organizational units and department structures</p>
+                    </div>
+                    <div sec:authorize="hasRole('ADMIN')">
+                        <a th:href="@{/departments/new}" class="btn btn-primary">
+                            <i class="bi bi-building-add me-1"></i> Add Department
+                        </a>
+                    </div>
+                </div>
+
+                <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="bi bi-check-circle-fill me-2"></i> <span th:text="${successMessage}">Operation successful!</span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+                <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i> <span th:text="${errorMessage}">Error occurred</span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+
+                <div class="row g-4">
+                    <div th:each="dept : ${departments}" class="col-12 col-md-6 col-lg-4">
+                        <div class="card border-0 shadow-sm rounded-4 h-100 p-3">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <div>
+                                    <span class="badge bg-light text-primary border fw-bold px-2 py-1 mb-1 d-inline-block" th:text="${dept.code}">ENG</span>
+                                    <h5 class="fw-bold text-dark mb-0" th:text="${dept.name}">Engineering</h5>
+                                </div>
+                                <span class="badge bg-primary rounded-pill px-3 py-2" th:text="${dept.employeeCount} + ' Members'">0 Members</span>
+                            </div>
+
+                            <p class="text-secondary small flex-grow-1" th:text="${dept.description != null && !dept.description.isEmpty() ? dept.description : 'No description provided.'}">Department description</p>
+
+                            <div class="d-flex justify-content-between align-items-center pt-3 border-top mt-2">
+                                <a th:href="@{/employees(deptId=${dept.id})}" class="btn btn-sm btn-light border text-primary">
+                                    <i class="bi bi-people me-1"></i> View Staff
+                                </a>
+                                <div sec:authorize="hasRole('ADMIN')" class="btn-group btn-group-sm">
+                                    <a th:href="@{/departments/edit/{id}(id=${dept.id})}" class="btn btn-outline-primary" title="Edit Department">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <a th:href="@{/departments/delete/{id}(id=${dept.id})}"
+                                       class="btn btn-outline-danger btn-delete-confirm"
+                                       th:data-name="${dept.name}"
+                                       title="Delete Department">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div th:if="${#lists.isEmpty(departments)}" class="col-12 text-center py-5 text-muted">
+                        <i class="bi bi-building fs-1 d-block mb-2 text-secondary"></i>
+                        No departments found. Click 'Add Department' to create one.
+                    </div>
+                </div>
+            </main>
+
+            <footer th:replace="~{fragments/layout :: footer}"></footer>
+        </div>
+    </div>
+
+    <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

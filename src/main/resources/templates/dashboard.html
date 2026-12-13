@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Dashboard')}"></head>
+<body>
+    <div class="app-wrapper">
+        <aside th:replace="~{fragments/layout :: sidebar('dashboard')}"></aside>
+
+        <div class="main-content">
+            <header th:replace="~{fragments/layout :: navbar}"></header>
+
+            <main class="container-fluid p-4">
+                <!-- Page Header -->
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h3 class="fw-bold mb-1">Analytics Dashboard</h3>
+                        <p class="text-secondary small mb-0">Real-time breakdown of personnel metrics, status & department distribution</p>
+                    </div>
+                    <div sec:authorize="hasRole('ADMIN')">
+                        <a th:href="@{/employees/new}" class="btn btn-primary me-2">
+                            <i class="bi bi-person-plus me-1"></i> Add Employee
+                        </a>
+                        <a th:href="@{/departments/new}" class="btn btn-outline-primary">
+                            <i class="bi bi-building-add me-1"></i> Add Department
+                        </a>
+                    </div>
+                </div>
+
+                <!-- KPI Cards Row -->
+                <div class="row g-3 mb-4">
+                    <div class="col-12 col-sm-6 col-xl-3">
+                        <div class="stat-card d-flex align-items-center gap-3">
+                            <div class="stat-icon icon-blue">
+                                <i class="bi bi-people"></i>
+                            </div>
+                            <div>
+                                <div class="text-secondary small fw-semibold">Total Active Staff</div>
+                                <div class="fs-3 fw-bold text-dark" th:text="${totalEmployees}">0</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-sm-6 col-xl-3">
+                        <div class="stat-card d-flex align-items-center gap-3">
+                            <div class="stat-icon icon-cyan">
+                                <i class="bi bi-building"></i>
+                            </div>
+                            <div>
+                                <div class="text-secondary small fw-semibold">Active Departments</div>
+                                <div class="fs-3 fw-bold text-dark" th:text="${totalDepartments}">0</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-sm-6 col-xl-3">
+                        <div class="stat-card d-flex align-items-center gap-3">
+                            <div class="stat-icon icon-green">
+                                <i class="bi bi-cash-stack"></i>
+                            </div>
+                            <div>
+                                <div class="text-secondary small fw-semibold">Average Salary</div>
+                                <div class="fs-3 fw-bold text-dark" th:text="'$' + ${#numbers.formatDecimal(averageSalary, 1, 'COMMA', 2, 'POINT')}">$0.00</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-sm-6 col-xl-3">
+                        <div class="stat-card d-flex align-items-center gap-3">
+                            <div class="stat-icon icon-amber">
+                                <i class="bi bi-shield-check"></i>
+                            </div>
+                            <div>
+                                <div class="text-secondary small fw-semibold">Your Security Role</div>
+                                <div class="fs-6 fw-bold text-dark" sec:authentication="authorities">[ROLE]</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive Chart.js Row -->
+                <div class="row g-4 mb-4">
+                    <!-- Department Distribution Chart -->
+                    <div class="col-12 col-lg-7">
+                        <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-bar-chart-line me-2 text-primary"></i> Department Headcount Breakdown</h6>
+                                <span class="badge bg-light text-secondary border">Chart.js</span>
+                            </div>
+                            <div style="position: relative; height: 260px; width: 100%;">
+                                <canvas id="departmentChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Employment Status Doughnut Chart -->
+                    <div class="col-12 col-lg-5">
+                        <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-pie-chart me-2 text-primary"></i> Employment Status Overview</h6>
+                                <span class="badge bg-light text-secondary border">Live</span>
+                            </div>
+                            <div style="position: relative; height: 260px; width: 100%; display: flex; justify-content: center;">
+                                <canvas id="statusChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Employees Table & Department Cards -->
+                <div class="row g-4">
+                    <!-- Recent Employees Table -->
+                    <div class="col-12 col-lg-8">
+                        <div class="custom-table-card">
+                            <div class="p-3 border-bottom d-flex justify-content-between align-items-center bg-white">
+                                <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-clock-history me-2 text-primary"></i> Recently Joined Employees</h6>
+                                <a th:href="@{/employees}" class="btn btn-sm btn-link text-decoration-none">View All Directory <i class="bi bi-arrow-right"></i></a>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-hover mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>Name</th>
+                                            <th>Designation</th>
+                                            <th>Department</th>
+                                            <th>Status</th>
+                                            <th class="text-end">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:each="emp : ${recentEmployees}">
+                                            <td>
+                                                <div class="d-flex align-items-center gap-2">
+                                                    <div class="user-avatar" style="width: 32px; height: 32px; font-size: 0.8rem;" th:text="${#strings.substring(emp.firstName, 0, 1)}">E</div>
+                                                    <div>
+                                                        <div class="fw-semibold text-dark" th:text="${emp.fullName}">John Doe</div>
+                                                        <div class="text-muted small" th:text="${emp.email}">john@company.com</div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td th:text="${emp.designation}">Software Engineer</td>
+                                            <td>
+                                                <span class="badge bg-light text-dark border" th:text="${emp.departmentName}">Engineering</span>
+                                            </td>
+                                            <td>
+                                                <span th:class="${emp.status == 'ACTIVE' ? 'badge-status-active' : (emp.status == 'ON_LEAVE' ? 'badge-status-onleave' : 'badge-status-inactive')}"
+                                                      th:text="${emp.status}">ACTIVE</span>
+                                            </td>
+                                            <td class="text-end">
+                                                <a th:href="@{/employees/{id}(id=${emp.id})}" class="btn btn-sm btn-light border me-1" title="View Profile">
+                                                    <i class="bi bi-eye"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                        <tr th:if="${#lists.isEmpty(recentEmployees)}">
+                                            <td colspan="5" class="text-center py-4 text-muted">No employees registered yet.</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Department Statistics List -->
+                    <div class="col-12 col-lg-4">
+                        <div class="custom-table-card p-3">
+                            <h6 class="fw-bold mb-3 text-dark"><i class="bi bi-building me-2 text-primary"></i> Department Roster</h6>
+                            <div class="list-group list-group-flush">
+                                <div th:each="dept : ${departments}" class="list-group-item d-flex justify-content-between align-items-center px-0 py-2 border-bottom-0">
+                                    <div>
+                                        <div class="fw-semibold text-dark" th:text="${dept.name}">Engineering</div>
+                                        <div class="text-muted small" th:text="${dept.code}">ENG</div>
+                                    </div>
+                                    <span class="badge bg-primary rounded-pill px-3" th:text="${dept.employeeCount} + ' staff'">0 staff</span>
+                                </div>
+                                <div th:if="${#lists.isEmpty(departments)}" class="text-center py-4 text-muted">
+                                    No departments defined.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            <footer th:replace="~{fragments/layout :: footer}"></footer>
+        </div>
+    </div>
+
+    <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+
+    <!-- Chart.js Script Initialization -->
+    <script th:inline="javascript">
+        document.addEventListener('DOMContentLoaded', function () {
+            /*[${deptChartLabels}]*/ const deptLabels = /*[[${deptChartLabels}]]*/ [];
+            /*[${deptChartData}]*/ const deptData = /*[[${deptChartData}]]*/ [];
+            /*[${statusChartLabels}]*/ const statusLabels = /*[[${statusChartLabels}]]*/ [];
+            /*[${statusChartData}]*/ const statusData = /*[[${statusChartData}]]*/ [];
+
+            // Department Bar Chart
+            const ctxDept = document.getElementById('departmentChart').getContext('2d');
+            new Chart(ctxDept, {
+                type: 'bar',
+                data: {
+                    labels: deptLabels,
+                    datasets: [{
+                        label: 'Staff Count',
+                        data: deptData,
+                        backgroundColor: 'rgba(79, 70, 229, 0.75)',
+                        borderColor: '#4f46e5',
+                        borderWidth: 1,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { stepSize: 1 }
+                        }
+                    }
+                }
+            });
+
+            // Status Doughnut Chart
+            const ctxStatus = document.getElementById('statusChart').getContext('2d');
+            new Chart(ctxStatus, {
+                type: 'doughnut',
+                data: {
+                    labels: statusLabels,
+                    datasets: [{
+                        data: statusData,
+                        backgroundColor: ['#16a34a', '#d97706', '#dc2626'],
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
